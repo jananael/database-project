@@ -13,8 +13,8 @@ A Java desktop application for a stationery store, including products, categorie
 
 ## Team workflow
 - `main`: reviewed, integrated work
-- `student-a`: database foundation, products, categories, sales, services, sales reports
-- `student-b`: suppliers, purchases, inventory, stock adjustments, employees, authentication, purchase/inventory reports
+- `jana`: database foundation, products, categories, sales, services, sales reports
+- `batool`: suppliers, purchases, inventory, stock adjustments, employees, authentication, purchase/inventory reports
 - Each student develops against a local MySQL database. Schema and sample data are version-controlled.
 
 ## Planned sequence

@@ -6,9 +6,9 @@ COMP333 Database Management Systems — Phase 2
 A Java desktop application for a stationery store, including products, categories, suppliers, purchases, sales, services, inventory, stock adjustments, employee accounts, and reports.
 
 ## Technologies
-- Java + JavaFX (interfaces written directly in Java; no FXML)
-- Eclipse IDE (without Maven)
-- MySQL and JDBC (MySQL Connector/J added manually)
+- Java + JavaFX 
+- Eclipse IDE 
+- MySQL and JDBC 
 - Git and GitHub
 
 ## Team workflow

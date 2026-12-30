@@ -1,19 +1,3 @@
--- AlMedad Annateq Stationery Store Management System
--- COMP333 Phase 2 — initial relational schema (12 tables)
--- MySQL 8.0.16+ (CHECK constraints enforced)
--- Authoring branch: jana
---
--- Business rules that require Java/JDBC transaction logic:
---   * Every completed purchase has at least one PurchaseItem.
---   * Every completed sale has at least one SaleItem OR SaleService.
---   * Save invoice + items + inventory updates atomically.
---   * Prevent selling beyond available stock.
---   * Update Product.LastPurchasePrice from the latest recorded purchase.
---   * Restrict StockAdjustment to authenticated Managers.
---   * Opening stock is entered by a Manager for newly registered products.
---   * TotalAmount() is derived from invoice lines; not stored here.
---
--- IMPORTANT: This script resets the listed tables; run in a TEST database only.
 
 CREATE DATABASE IF NOT EXISTS almedad_db
   CHARACTER SET utf8mb4
@@ -21,7 +5,6 @@ CREATE DATABASE IF NOT EXISTS almedad_db
 
 USE almedad_db;
 
--- Child tables must be dropped before their referenced parent tables.
 DROP TABLE IF EXISTS SaleService;
 DROP TABLE IF EXISTS SaleItem;
 DROP TABLE IF EXISTS PurchaseItem;
@@ -35,20 +18,17 @@ DROP TABLE IF EXISTS Supplier;
 DROP TABLE IF EXISTS Warehouse;
 DROP TABLE IF EXISTS Category;
 
--- 1. Category
 CREATE TABLE Category (
     CategoryID INT AUTO_INCREMENT PRIMARY KEY,
     CategoryName VARCHAR(100) NOT NULL
 );
 
--- 2. Warehouse
 CREATE TABLE Warehouse (
     WarehouseID INT AUTO_INCREMENT PRIMARY KEY,
     WarehouseName VARCHAR(100) NOT NULL,
     Location VARCHAR(255) NOT NULL
 );
 
--- 3. Supplier
 CREATE TABLE Supplier (
     SupplierID INT AUTO_INCREMENT PRIMARY KEY,
     SupplierName VARCHAR(150) NOT NULL,
@@ -56,7 +36,6 @@ CREATE TABLE Supplier (
     Address VARCHAR(255)
 );
 
--- 4. Employee
 CREATE TABLE Employee (
     EmployeeID INT AUTO_INCREMENT PRIMARY KEY,
     EmployeeName VARCHAR(150) NOT NULL,
@@ -66,7 +45,6 @@ CREATE TABLE Employee (
     CONSTRAINT chk_employee_role CHECK (Role IN ('Manager', 'Employee'))
 );
 
--- 5. Service
 CREATE TABLE Service (
     ServiceID INT AUTO_INCREMENT PRIMARY KEY,
     ServiceName VARCHAR(100) NOT NULL,
@@ -76,7 +54,6 @@ CREATE TABLE Service (
     CONSTRAINT chk_service_unit CHECK (UnitType IN ('Page', 'Book', 'Item'))
 );
 
--- 6. Product
 CREATE TABLE Product (
     ProductID INT AUTO_INCREMENT PRIMARY KEY,
     ProductName VARCHAR(150) NOT NULL,
@@ -100,7 +77,6 @@ CREATE TABLE Product (
     CONSTRAINT chk_product_min_stock CHECK (MinimumStockLevel >= 0)
 );
 
--- 7. Purchase (one supplier per invoice)
 CREATE TABLE Purchase (
     PurchaseID INT AUTO_INCREMENT PRIMARY KEY,
     PurchaseDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -109,7 +85,6 @@ CREATE TABLE Purchase (
         REFERENCES Supplier(SupplierID)
 );
 
--- 8. Sale (recorded by exactly one employee)
 CREATE TABLE Sale (
     SaleID INT AUTO_INCREMENT PRIMARY KEY,
     SaleDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -120,7 +95,6 @@ CREATE TABLE Sale (
     CONSTRAINT chk_sale_payment CHECK (PaymentMethod IN ('Cash', 'Card'))
 );
 
--- 9. StockAdjustment (audit record of Manager's manual change)
 CREATE TABLE StockAdjustment (
     AdjustmentID INT AUTO_INCREMENT PRIMARY KEY,
     OldQuantity INT NOT NULL,
@@ -137,7 +111,6 @@ CREATE TABLE StockAdjustment (
     CONSTRAINT chk_adjustment_new_quantity CHECK (NewQuantity >= 0)
 );
 
--- 10. PurchaseItem: Purchase M:N Product
 CREATE TABLE PurchaseItem (
     PurchaseID INT NOT NULL,
     ProductID INT NOT NULL,
@@ -152,7 +125,6 @@ CREATE TABLE PurchaseItem (
     CONSTRAINT chk_purchase_item_price CHECK (UnitPurchasePrice >= 0)
 );
 
--- 11. SaleItem: Sale M:N Product
 CREATE TABLE SaleItem (
     SaleID INT NOT NULL,
     ProductID INT NOT NULL,
@@ -167,7 +139,6 @@ CREATE TABLE SaleItem (
     CONSTRAINT chk_sale_item_price CHECK (UnitSellingPrice >= 0)
 );
 
--- 12. SaleService: Sale M:N Service
 CREATE TABLE SaleService (
     SaleID INT NOT NULL,
     ServiceID INT NOT NULL,
@@ -182,5 +153,4 @@ CREATE TABLE SaleService (
     CONSTRAINT chk_sale_service_price CHECK (UnitPrice >= 0)
 );
 
--- Sanity check: should return 12 tables.
 SHOW TABLES;

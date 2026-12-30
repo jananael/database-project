@@ -39,14 +39,14 @@ DROP TABLE IF EXISTS Category;
 CREATE TABLE Category (
     CategoryID INT AUTO_INCREMENT PRIMARY KEY,
     CategoryName VARCHAR(100) NOT NULL
-) ENGINE=InnoDB;
+);
 
 -- 2. Warehouse
 CREATE TABLE Warehouse (
     WarehouseID INT AUTO_INCREMENT PRIMARY KEY,
     WarehouseName VARCHAR(100) NOT NULL,
     Location VARCHAR(255) NOT NULL
-) ENGINE=InnoDB;
+);
 
 -- 3. Supplier
 CREATE TABLE Supplier (
@@ -54,7 +54,7 @@ CREATE TABLE Supplier (
     SupplierName VARCHAR(150) NOT NULL,
     Phone VARCHAR(30),
     Address VARCHAR(255)
-) ENGINE=InnoDB;
+);
 
 -- 4. Employee
 CREATE TABLE Employee (
@@ -64,7 +64,7 @@ CREATE TABLE Employee (
     PasswordHash VARCHAR(255) NOT NULL,
     Role VARCHAR(20) NOT NULL,
     CONSTRAINT chk_employee_role CHECK (Role IN ('Manager', 'Employee'))
-) ENGINE=InnoDB;
+);
 
 -- 5. Service
 CREATE TABLE Service (
@@ -74,7 +74,7 @@ CREATE TABLE Service (
     UnitType VARCHAR(20) NOT NULL,
     CONSTRAINT chk_service_price CHECK (UnitPrice >= 0),
     CONSTRAINT chk_service_unit CHECK (UnitType IN ('Page', 'Book', 'Item'))
-) ENGINE=InnoDB;
+);
 
 -- 6. Product
 CREATE TABLE Product (
@@ -98,7 +98,7 @@ CREATE TABLE Product (
     CONSTRAINT chk_product_selling_price CHECK (SellingPrice >= 0),
     CONSTRAINT chk_product_quantity CHECK (CurrentQuantity >= 0),
     CONSTRAINT chk_product_min_stock CHECK (MinimumStockLevel >= 0)
-) ENGINE=InnoDB;
+);
 
 -- 7. Purchase (one supplier per invoice)
 CREATE TABLE Purchase (
@@ -107,7 +107,7 @@ CREATE TABLE Purchase (
     SupplierID INT NOT NULL,
     CONSTRAINT fk_purchase_supplier FOREIGN KEY (SupplierID)
         REFERENCES Supplier(SupplierID)
-) ENGINE=InnoDB;
+);
 
 -- 8. Sale (recorded by exactly one employee)
 CREATE TABLE Sale (
@@ -118,7 +118,7 @@ CREATE TABLE Sale (
     CONSTRAINT fk_sale_employee FOREIGN KEY (EmployeeID)
         REFERENCES Employee(EmployeeID),
     CONSTRAINT chk_sale_payment CHECK (PaymentMethod IN ('Cash', 'Card'))
-) ENGINE=InnoDB;
+);
 
 -- 9. StockAdjustment (audit record of Manager's manual change)
 CREATE TABLE StockAdjustment (
@@ -135,7 +135,7 @@ CREATE TABLE StockAdjustment (
         REFERENCES Product(ProductID),
     CONSTRAINT chk_adjustment_old_quantity CHECK (OldQuantity >= 0),
     CONSTRAINT chk_adjustment_new_quantity CHECK (NewQuantity >= 0)
-) ENGINE=InnoDB;
+);
 
 -- 10. PurchaseItem: Purchase M:N Product
 CREATE TABLE PurchaseItem (
@@ -150,7 +150,7 @@ CREATE TABLE PurchaseItem (
         REFERENCES Product(ProductID),
     CONSTRAINT chk_purchase_item_quantity CHECK (Quantity > 0),
     CONSTRAINT chk_purchase_item_price CHECK (UnitPurchasePrice >= 0)
-) ENGINE=InnoDB;
+);
 
 -- 11. SaleItem: Sale M:N Product
 CREATE TABLE SaleItem (
@@ -165,7 +165,7 @@ CREATE TABLE SaleItem (
         REFERENCES Product(ProductID),
     CONSTRAINT chk_sale_item_quantity CHECK (Quantity > 0),
     CONSTRAINT chk_sale_item_price CHECK (UnitSellingPrice >= 0)
-) ENGINE=InnoDB;
+);
 
 -- 12. SaleService: Sale M:N Service
 CREATE TABLE SaleService (
@@ -180,7 +180,7 @@ CREATE TABLE SaleService (
         REFERENCES Service(ServiceID),
     CONSTRAINT chk_sale_service_quantity CHECK (Quantity > 0),
     CONSTRAINT chk_sale_service_price CHECK (UnitPrice >= 0)
-) ENGINE=InnoDB;
+);
 
 -- Sanity check: should return 12 tables.
 SHOW TABLES;
